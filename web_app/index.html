@@ -26,7 +26,7 @@
     <!-- hero section -->
     <section class="hero">
         <div class="hero-content">
-            <span class="hero-badge">CNN-powered · {{ num_classes }} disease classes</span>
+            <span class="hero-badge">CNN-powered · Apple &amp; Tomato leaf diseases</span>
             <h1 class="hero-title">
                 Detect Plant Diseases<br />
                 <span class="hero-gradient">from a Leaf Photo</span>
@@ -76,14 +76,13 @@
 
         {% if demo_mode %}
         <div class="demo-banner">
-            ⚠️ <strong>Demo Mode</strong> — No trained model found. Place
-            <code>best_model.pth</code> and <code>class_names.json</code>
-            inside <code>web_app/model/</code> to enable real predictions.
+            ⚠️ <strong>Model required</strong> — Train the Apple and Tomato model with
+            <code>python training.py</code> before requesting a diagnosis.
         </div>
         {% endif %}
 
         <h2 class="section-title">Diagnose Your Plant</h2>
-        <p class="section-subtitle">Upload a close-up photo of a leaf for the best accuracy.</p>
+        <p class="section-subtitle">Upload a close-up Apple or Tomato leaf photo for the best accuracy.</p>
 
         <div class="upload-layout">
 

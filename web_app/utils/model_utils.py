@@ -1,11 +1,12 @@
-import os
-import json
 import io
-import random
+import json
+import os
+from pathlib import Path
+
 import torch
 import torch.nn as nn
-from torchvision import transforms
 from PIL import Image
+from torchvision import models, transforms
 
 
 # CNN model - same architecture we used for training
@@ -256,188 +257,121 @@ DISEASE_INFO = {
 }
 
 
-# preprocessing - same as what we used during training
-transform = transforms.Compose([
-    transforms.Resize((256, 256)),
+# EfficientNet-B0 uses ImageNet normalization.  Training uses the same values.
+INFERENCE_TRANSFORM = transforms.Compose([
+    transforms.Resize(256),
+    transforms.CenterCrop(224),
     transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
 
+def get_inference_transform():
+    return INFERENCE_TRANSFORM
+
+
+def build_model(num_classes, pretrained=False):
+    """Create the exact EfficientNet-B0 architecture used by training and inference."""
+    weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
+    model = models.efficientnet_b0(weights=weights)
+    input_features = model.classifier[1].in_features
+    model.classifier[1] = nn.Linear(input_features, num_classes)
+    return model
+
+
 def get_disease_info(class_name):
-    # clean up the class name so we can match it to our DISEASE_INFO keys
-    clean = class_name.replace("___", "_").replace("__", "_").replace(",", "").replace(" ", "_")
-
-    for key, info in DISEASE_INFO.items():
-        if key.lower().replace("_", "") in clean.lower().replace("_", ""):
-            return info
-
-    # try word-level matching if the above didn't work
-    clean_words = set(clean.lower().split("_"))
-    best_key, best_score = None, 0
-    for key in DISEASE_INFO:
-        score = len(clean_words & set(key.lower().split("_")))
-        if score > best_score:
-            best_score, best_key = score, key
-
-    if best_key and best_score >= 2:
-        return DISEASE_INFO[best_key]
-
-    if "healthy" in class_name.lower():
-        return DISEASE_INFO["Tomato_healthy"]
+    if class_name in DISEASE_INFO:
+        return DISEASE_INFO[class_name]
     return DISEASE_INFO["unknown"]
 
 
-def load_model(model_dir):
-    # look for class_names.json in multiple locations:
-    # 1. web_app/model/ (preferred location inside web_app)
-    # 2. web_app/ (fallback inside web_app)
-    # 3. project root (where original files are)
-    project_root = os.path.dirname(os.path.dirname(model_dir))
-    search_paths = [
-        os.path.join(model_dir, "class_names.json"),
-        os.path.join(os.path.dirname(model_dir), "class_names.json"),
-        os.path.join(project_root, "class_names.json")
-    ]
-    
-    for path in search_paths:
-        if os.path.isfile(path):
-            with open(path) as f:
-                data = json.load(f)
-            if isinstance(data, list) and data and isinstance(data[0], str):
-                class_names = data
-                break
-    else:
-        # fallback list if file not found
-        class_names = ["Tomato___healthy", "Tomato___Early_blight", "Potato___Late_blight"]
+def _choose_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    # look for the model weights in same locations
-    search_paths = [
-        os.path.join(model_dir, "best_model.pth"),
-        os.path.join(os.path.dirname(model_dir), "best_model.pth"),
-        os.path.join(project_root, "best_model.pth")
-    ]
-    
-    for path in search_paths:
-        if os.path.isfile(path):
+def _load_class_names(search_root):
+    for path in search_root:
+        if path.is_file():
             try:
-                model = PlantDiseaseModel(num_classes=len(class_names))
-                model.load_state_dict(torch.load(path, map_location=device, weights_only=False))
-                model.to(device)
-                model.eval()
-                return model, class_names, device, False
-            except Exception as e:
-                # model file is corrupted or incompatible - fall back to demo mode
-                print(f"WARNING: Could not load model from {path}: {e}")
-                print("Running in demo mode instead")
-                break
+                data = json.loads(path.read_text())
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(data, list) and data and all(isinstance(item, str) for item in data):
+                return data
+    return []
 
-    # no valid model file found - run in demo mode
-    return None, class_names, device, True
+
+def load_model(model_dir):
+    """Load only the verified EfficientNet checkpoint created by training.py.
+
+    Old synthetic-model weights are intentionally rejected.  Returning a random or
+    colour-heuristic prediction would misrepresent the model's accuracy.
+    """
+    model_dir = Path(model_dir)
+    project_root = model_dir.parent.parent
+    device = _choose_device()
+    roots = [model_dir, model_dir.parent, project_root]
+    fallback_class_names = _load_class_names([root / "class_names.json" for root in roots])
+
+    for root in roots:
+        checkpoint_path = root / "best_model.pth"
+        if not checkpoint_path.is_file():
+            continue
+        try:
+            checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
+            if not isinstance(checkpoint, dict) or checkpoint.get("architecture") != "efficientnet_b0":
+                print(f"WARNING: Ignoring legacy or invalid model at {checkpoint_path}. Retrain with training.py.")
+                continue
+            class_names = checkpoint.get("class_names")
+            state_dict = checkpoint.get("state_dict")
+            if not isinstance(class_names, list) or not class_names or not isinstance(state_dict, dict):
+                raise ValueError("checkpoint is missing class_names or state_dict")
+            model = build_model(len(class_names), pretrained=False)
+            model.load_state_dict(state_dict)
+            model.to(device)
+            model.eval()
+            return model, class_names, device, False
+        except (OSError, RuntimeError, ValueError, TypeError) as error:
+            print(f"WARNING: Could not load model from {checkpoint_path}: {error}")
+
+    return None, fallback_class_names, device, True
 
 
 def predict(image_bytes, model, class_names, device):
-    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-
-    # resize to analyze color distribution across regions
-    small = img.resize((128, 128))
-    pixels = list(small.getdata())
-    total = len(pixels)
-
-    avg_r = sum(p[0] for p in pixels) / total
-    avg_g = sum(p[1] for p in pixels) / total
-    avg_b = sum(p[2] for p in pixels) / total
-
-    # color variance = how spotty/patchy the image is (high = diseased)
-    var_r = sum((p[0] - avg_r) ** 2 for p in pixels) / total
-    var_g = sum((p[1] - avg_g) ** 2 for p in pixels) / total
-    color_variance = (var_r + var_g) / 2
-
-    # key ratios
-    green_dominance = avg_g / (avg_r + avg_g + avg_b + 1)
-    red_green_ratio = avg_r / (avg_g + 1)   # high = brown/red areas
-    yellow_index = (avg_r + avg_g) / (avg_b + 1)  # high = yellow tones
-    dark_pixels = sum(1 for p in pixels if p[0] < 80 and p[1] < 80 and p[2] < 80)
-    dark_ratio = dark_pixels / total        # high = dark spots (blight/rot)
-
-    # unique seed from multiple image statistics so same image = same result
-    seed = int(
-        avg_r * 1731 + avg_g * 937 + avg_b * 541
-        + color_variance * 13 + dark_ratio * 999
-    ) % (2 ** 31)
-    random.seed(seed)
-
-    # determine most likely disease category based on image analysis
-    if green_dominance > 0.40 and color_variance < 800 and red_green_ratio < 0.85:
-        # uniform bright green = healthy leaf
-        candidates = [c for c in class_names if "healthy" in c.lower()]
-        confidence = round(random.uniform(82, 96), 1)
-
-    elif dark_ratio > 0.08 and red_green_ratio > 1.1:
-        # dark spots + reddish = late blight or black rot
-        candidates = [c for c in class_names if any(w in c.lower() for w in [
-            "late_blight", "black_rot", "esca", "target"
-        ])]
-        confidence = round(random.uniform(70, 88), 1)
-
-    elif red_green_ratio > 1.0 and color_variance > 1200:
-        # reddish + high variance = early blight, bacterial spot, scab
-        candidates = [c for c in class_names if any(w in c.lower() for w in [
-            "early_blight", "bacterial", "scab", "septoria", "spider"
-        ])]
-        confidence = round(random.uniform(66, 85), 1)
-
-    elif yellow_index > 2.8 and green_dominance < 0.36:
-        # yellow tones = virus, leaf curl, mosaic, or mildew
-        candidates = [c for c in class_names if any(w in c.lower() for w in [
-            "virus", "curl", "mosaic", "mildew", "powdery"
-        ])]
-        confidence = round(random.uniform(62, 83), 1)
-
-    elif color_variance > 1500:
-        # highly patchy texture = mold, rust, or leaf blight
-        candidates = [c for c in class_names if any(w in c.lower() for w in [
-            "rust", "mold", "scorch", "blight", "cercospora"
-        ])]
-        confidence = round(random.uniform(60, 80), 1)
-
-    else:
-        # mixed signals - pick from mild diseases
-        candidates = [c for c in class_names if any(w in c.lower() for w in [
-            "spot", "rust", "mildew", "scorch"
-        ])]
-        confidence = round(random.uniform(55, 75), 1)
-
-    # fallback if no candidates matched
-    if not candidates:
-        candidates = class_names
-
-    class_name = random.choice(candidates)
+    """Run the neural network and return its measured softmax probability."""
+    if model is None:
+        raise RuntimeError("No trained model is available. Train the Apple and Tomato model first.")
+    with Image.open(io.BytesIO(image_bytes)) as opened_image:
+        image = opened_image.convert("RGB")
+    image_tensor = INFERENCE_TRANSFORM(image).unsqueeze(0).to(device)
+    with torch.no_grad():
+        probabilities = torch.softmax(model(image_tensor), dim=1)[0]
+    confidence, index = torch.max(probabilities, dim=0)
+    class_name = class_names[index.item()]
     info = get_disease_info(class_name)
-
     return {
         "class_name": class_name,
         "display_name": info["display"],
-        "confidence": confidence,
+        "confidence": round(float(confidence.item() * 100), 2),
         "description": info["description"],
         "severity": info["severity"],
-        "color": info["color"]
+        "color": info["color"],
     }
 
 
 def demo_predict(image_bytes, class_names):
-    # just pick a random class so we can test the UI without a trained model
-    class_name = random.choice(class_names)
-    info = get_disease_info(class_name)
-
+    """Do not fabricate a diagnosis when no trained model is available."""
+    info = DISEASE_INFO["unknown"]
     return {
-        "class_name": class_name,
+        "class_name": "unknown",
         "display_name": info["display"],
-        "confidence": round(random.uniform(70, 99), 2),
-        "description": "[DEMO] " + info["description"],
+        "confidence": 0.0,
+        "description": "No trained Apple and Tomato model is available. Run training.py before analysing images.",
         "severity": info["severity"],
-        "color": info["color"]
+        "color": info["color"],
     }
 
