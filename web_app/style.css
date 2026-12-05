@@ -672,3 +672,178 @@ a:hover {
     padding: 1.5rem 1rem;
   }
 }
+
+/* Plant Disease Predictor visual theme */
+:root {
+  --green-50: #f0fdf7;
+  --green-100: #d8f5e6;
+  --green-400: #4ed89a;
+  --green-500: #18b77a;
+  --green-600: #087a54;
+  --green-700: #05543b;
+  --blue-500: #1479d4;
+  --blue-600: #075aae;
+  --purple-500: #7c4ee4;
+  --gray-800: #172a25;
+  --gray-900: #10211c;
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 4%, rgba(78, 216, 154, 0.20), transparent 24rem),
+    radial-gradient(circle at 94% 13%, rgba(20, 121, 212, 0.14), transparent 26rem),
+    #f7fbf8;
+}
+
+.header {
+  background: rgba(255, 255, 255, 0.78);
+  border-bottom-color: rgba(8, 122, 84, 0.12);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--green-700);
+  letter-spacing: -0.025em;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.6rem;
+  color: #fff;
+  background: linear-gradient(135deg, #087a54, #1591d8);
+  box-shadow: 0 5px 14px rgba(8, 122, 84, 0.25);
+}
+
+.hero {
+  min-height: 480px;
+}
+
+.hero-badge {
+  color: #07543c;
+  border: 1px solid rgba(8, 122, 84, 0.15);
+  box-shadow: 0 5px 14px rgba(8, 122, 84, 0.08);
+}
+
+.hero-title {
+  letter-spacing: -0.045em;
+}
+
+.hero-gradient {
+  background: linear-gradient(120deg, #087a54 5%, #1479d4 65%, #7c4ee4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.55rem;
+}
+
+.hero-stat {
+  min-width: 7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(8, 122, 84, 0.12);
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 8px 24px rgba(21, 46, 37, 0.07);
+}
+
+.hero-stat strong,
+.hero-stat span {
+  display: block;
+}
+
+.hero-stat strong {
+  color: var(--green-700);
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+.hero-stat span {
+  margin-top: 0.15rem;
+  color: var(--gray-500);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: linear-gradient(120deg, #087a54, #1479d4);
+  box-shadow: 0 8px 20px rgba(8, 122, 84, 0.22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(120deg, #05543b, #075aae);
+  box-shadow: 0 10px 24px rgba(8, 122, 84, 0.30);
+  transform: translateY(-1px);
+}
+
+.hero-blob {
+  background: linear-gradient(145deg, #b8f1d2 0%, #b9e4ff 55%, #ddd0ff 100%);
+  box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.25), 0 18px 45px rgba(8, 122, 84, 0.14);
+}
+
+.card,
+.step-card {
+  border-color: rgba(8, 122, 84, 0.10);
+  box-shadow: 0 12px 30px rgba(21, 46, 37, 0.08);
+}
+
+.step-card:nth-child(1) { border-top: 4px solid #1479d4; }
+.step-card:nth-child(2) { border-top: 4px solid #7c4ee4; }
+.step-card:nth-child(3) { border-top: 4px solid #18b77a; }
+
+.step-card:hover {
+  box-shadow: 0 16px 34px rgba(21, 46, 37, 0.14);
+}
+
+.drop-zone {
+  background: linear-gradient(145deg, rgba(240, 253, 247, 0.8), rgba(239, 248, 255, 0.72));
+  border-color: rgba(8, 122, 84, 0.22);
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--blue-500);
+  background: linear-gradient(145deg, #eafbf3, #e6f4ff);
+}
+
+.result-card {
+  background: linear-gradient(160deg, #ffffff, #f4fbf7);
+}
+
+.tips-section {
+  background: linear-gradient(120deg, #edf9f3, #eef7ff);
+  border-top-color: rgba(8, 122, 84, 0.1);
+}
+
+.tip {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(8, 122, 84, 0.08);
+}
+
+.footer {
+  background: linear-gradient(120deg, #102b22, #123f51);
+  color: #dcece5;
+}
+
+@media (max-width: 768px) {
+  .hero-stats {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

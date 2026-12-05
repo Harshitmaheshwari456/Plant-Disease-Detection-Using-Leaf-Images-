@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Plant Disease Detector</title>
+    <title>Plant Disease Predictor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/style.css" />
@@ -15,7 +15,7 @@
     <!-- navbar -->
     <header class="header">
         <div class="header-inner">
-            <div class="brand">🌿 PlantGuard AI</div>
+            <div class="brand"><span class="brand-mark">✦</span> Plant Disease Predictor</div>
             <nav>
                 <a href="#how-it-works">How it works</a>
                 <a href="#upload-section">Try it</a>
@@ -32,10 +32,15 @@
                 <span class="hero-gradient">from a Leaf Photo</span>
             </h1>
             <p class="hero-subtitle">
-                Upload a leaf image and our deep learning model will tell you
-                what disease it has, how confident it is, and what to do next.
+                Upload a clear Apple or Tomato leaf image. The trained model predicts the
+                condition and gives you a confidence score in seconds.
             </p>
-            <a href="#upload-section" class="btn btn-primary btn-lg">Upload a Leaf Image</a>
+            <div class="hero-stats" aria-label="Project performance summary">
+                <div class="hero-stat"><strong>98.94%</strong><span>Test accuracy</span></div>
+                <div class="hero-stat"><strong>14</strong><span>Leaf conditions</span></div>
+                <div class="hero-stat"><strong>2</strong><span>Supported plants</span></div>
+            </div>
+            <a href="#upload-section" class="btn btn-primary btn-lg">Upload a Leaf Image <span aria-hidden="true">→</span></a>
         </div>
         <div class="hero-visual" aria-hidden="true">
             <div class="hero-blob">
@@ -169,7 +174,7 @@
 
     <!-- footer -->
     <footer class="footer">
-        <p>PlantGuard AI · Built with PyTorch & Flask · <em>For educational use only.</em></p>
+        <p>Plant Disease Predictor · Apple &amp; Tomato leaf analysis · <em>For educational use only.</em></p>
     </footer>
 
     <script src="/main.js"></script>
