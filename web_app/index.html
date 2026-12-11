@@ -42,7 +42,6 @@
             <nav class="nav" aria-label="Main navigation">
                 <a href="#home" class="nav-link active" data-nav="home">Home</a>
                 <a href="#detect" class="nav-link" data-nav="detect">Detect</a>
-                <a href="#treatment" class="nav-link" data-nav="treatment">Treatment</a>
                 <a href="#history" class="nav-link auth-only hidden" data-nav="history">History</a>
                 <a href="#about" class="nav-link" data-nav="about">About</a>
             </nav>
@@ -142,31 +141,31 @@
                 <div class="container home-diseases-strip">
                     <div class="strip-header">
                         <h3>Commonly Detected Diseases</h3>
-                        <button class="btn btn-outline btn-sm" data-nav="treatment" type="button">Explore All →</button>
+                        <button class="btn btn-outline btn-sm" data-nav="detect" type="button">Detect a Leaf →</button>
                     </div>
                     <div class="strip-grid">
-                        <div class="card strip-card" data-nav="treatment">
+                        <div class="card strip-card" onclick="openDiseaseModal(0)" role="button" tabindex="0">
                             <img src="/assets/diseases/apple_scab.jpg" alt="Apple Scab" loading="lazy" />
                             <div class="strip-card-body">
                                 <span class="crop-tag">Apple</span>
                                 <h4>Apple Scab</h4>
                             </div>
                         </div>
-                        <div class="card strip-card" data-nav="treatment">
+                        <div class="card strip-card" onclick="openDiseaseModal(1)" role="button" tabindex="0">
                             <img src="/assets/diseases/apple_black_rot.jpg" alt="Apple Black Rot" loading="lazy" />
                             <div class="strip-card-body">
                                 <span class="crop-tag">Apple</span>
                                 <h4>Black Rot</h4>
                             </div>
                         </div>
-                        <div class="card strip-card" data-nav="treatment">
+                        <div class="card strip-card" onclick="openDiseaseModal(3)" role="button" tabindex="0">
                             <img src="/assets/diseases/tomato_early_blight.jpg" alt="Tomato Early Blight" loading="lazy" />
                             <div class="strip-card-body">
                                 <span class="crop-tag">Tomato</span>
                                 <h4>Early Blight</h4>
                             </div>
                         </div>
-                        <div class="card strip-card" data-nav="treatment">
+                        <div class="card strip-card" onclick="openDiseaseModal(5)" role="button" tabindex="0">
                             <img src="/assets/diseases/tomato_septoria_leaf_spot.jpg" alt="Septoria Leaf Spot" loading="lazy" />
                             <div class="strip-card-body">
                                 <span class="crop-tag">Tomato</span>
@@ -278,19 +277,39 @@
 
                 <!-- Weather-Based Disease Risk Alerts -->
                 <div class="card weather-risk-card" style="margin-top: 36px; padding: 24px;">
-                    <div class="comparison-header">
+                    <div class="weather-card-top">
                         <div>
-                            <h3>Weather-Based Disease Risk Alerts</h3>
-                            <p style="color: var(--text-muted); font-size: 0.9rem;">Live environmental risk indicator (weather alone does not confirm a disease)</p>
+                            <h3 id="weatherCardTitle">Weather-Based Disease Risk Alerts</h3>
+                            <p id="weatherCardSub" style="color: var(--text-muted); font-size: 0.9rem;">Live weather check for Apple and Tomato diseases in your area</p>
                         </div>
-                        <select id="weatherCitySelect" class="lang-select" aria-label="Select city">
+                        <span class="weather-loc-pill" id="weatherLocationLabel">Detecting location...</span>
+                    </div>
+
+                    <div class="weather-controls-bar">
+                        <select id="weatherCitySelect" class="lang-select" aria-label="Select region">
                             <option value="28.61,77.20">New Delhi</option>
                             <option value="31.10,77.17">Shimla (Apple Belt)</option>
-                            <option value="19.07,72.87">Mumbai</option>
+                            <option value="31.96,77.11">Kullu (Apple Belt)</option>
+                            <option value="34.08,74.79">Srinagar (Apple Belt)</option>
+                            <option value="19.99,73.79">Nashik (Tomato Belt)</option>
                             <option value="18.52,73.85">Pune</option>
                             <option value="12.97,77.59">Bengaluru</option>
+                            <option value="26.85,80.95">Lucknow</option>
+                            <option value="22.72,75.86">Indore</option>
                         </select>
+
+                        <button class="btn btn-outline btn-sm" id="useMyLocationBtn" type="button">
+                            📍 Use Current Location
+                        </button>
+
+                        <form id="weatherSearchForm" class="weather-search-form">
+                            <input type="text" id="weatherSearchInput" class="weather-search-input" placeholder="Search city or town..." aria-label="Search city or town" />
+                            <button class="btn btn-primary btn-sm" id="weatherSearchBtn" type="submit">Search</button>
+                        </form>
                     </div>
+
+                    <div id="weatherSearchStatus" class="weather-search-status hidden"></div>
+
                     <div id="weatherRiskBody" class="weather-risk-body">
                         <p style="color: var(--text-muted); font-size: 0.9rem;">Loading live weather data...</p>
                     </div>
@@ -304,8 +323,8 @@
                 <div class="success-banner">
                     <span class="success-check">✓</span>
                     <div>
-                        <strong>Analysis Complete!</strong>
-                        <p>Here are the results of your leaf analysis.</p>
+                        <strong id="resultsBannerTitle">Leaf Check Complete!</strong>
+                        <p id="resultsBannerSub">Here is a simple guide to what was found, how serious it is, and what to do next.</p>
                     </div>
                 </div>
 
@@ -316,46 +335,107 @@
                                 <img id="resultImg" src="" alt="Analyzed leaf" />
                             </div>
                             <div class="gradcam-box hidden" id="gradcamBox">
-                                <div class="gradcam-label">Explainable AI · Grad-CAM Attention</div>
+                                <div class="gradcam-label" id="gradcamLabel">Where the Problem Was Spotted</div>
                                 <div class="result-image-box">
-                                    <img id="gradcamImg" src="" alt="Grad-CAM attention heatmap" />
+                                    <img id="gradcamImg" src="" alt="Highlighted leaf spots" />
                                 </div>
+                                <p class="gradcam-legend" id="gradcamLegend">Red and yellow areas show the spots this check focused on.</p>
                             </div>
                         </div>
 
                         <div class="result-details">
-                            <span class="result-label">Predicted Disease</span>
+                            <!-- Block A: What Is Wrong (Plain & Explanatory) -->
+                            <span class="result-label" id="resultLabel">Leaf Check Result</span>
                             <h2 class="result-title" id="resultDisease"></h2>
-                            <span class="confidence-badge" id="confidenceBadge"></span>
-
-                            <div class="result-section">
-                                <h3>About This Disease</h3>
-                                <p id="resultDesc"></p>
+                            <div class="result-pills-row">
+                                <span class="confidence-badge" id="matchStatusBadge"></span>
+                                <span class="cause-badge" id="causeTagBadge"></span>
                             </div>
 
-                            <div class="recommended-box">
-                                <h3>Recommended Actions</h3>
-                                <p id="resultTreatment"></p>
+                            <div class="result-section farmer-explain-box">
+                                <h3 id="aboutDiseaseHeading">What Is Happening to Your Leaf?</h3>
+                                <p id="resultDesc" class="explain-lead"></p>
+                                <div class="explain-subgrid">
+                                    <div class="explain-subitem">
+                                        <strong id="resultWhyLabel">Why It Happens</strong>
+                                        <p id="resultWhyText"></p>
+                                    </div>
+                                    <div class="explain-subitem">
+                                        <strong id="resultSignsLabel">What to Look For</strong>
+                                        <p id="resultSignsText"></p>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="top3-result-box hidden" id="resultTop3Box">
-                                <h3>Top 3 Model Scores</h3>
-                                <div id="resultTop3List" class="top3-list"></div>
+                            <!-- Block B: How Intense Is the Disease -->
+                            <div class="intensity-card tier-mild" id="intensityCard">
+                                <div class="intensity-top">
+                                    <h3 id="intensityHeading">How Intense Is the Disease?</h3>
+                                    <span class="intensity-pill" id="intensityBadge"></span>
+                                </div>
+                                <div class="intensity-meter" id="intensityMeter" aria-hidden="true">
+                                    <span class="intensity-seg"></span>
+                                    <span class="intensity-seg"></span>
+                                    <span class="intensity-seg"></span>
+                                    <span class="intensity-seg"></span>
+                                </div>
+                                <p class="intensity-headline" id="intensityHeadline"></p>
+                                <p class="intensity-note" id="intensityNote"></p>
+                                <div class="damage-estimate" id="damageEstimateText"></div>
+                            </div>
+
+                            <!-- Weather Alert Linked to This Scan -->
+                            <div class="result-weather-alert hidden" id="resultWeatherAlert">
+                                <div class="result-weather-head">
+                                    <span id="resultWeatherIcon">🌦️</span>
+                                    <strong id="resultWeatherTitle"></strong>
+                                </div>
+                                <p id="resultWeatherBody"></p>
+                            </div>
+
+                            <!-- Block C: How to Cure & Stop It (3 Simple Steps) -->
+                            <div class="recommended-box cure-steps-box">
+                                <h3 id="cureHeading">How to Cure &amp; Stop It</h3>
+                                <div class="cure-steps-list">
+                                    <div class="cure-step-card">
+                                        <span class="cure-step-num">1</span>
+                                        <div>
+                                            <strong id="step1Label">Do Today (Immediate Care)</strong>
+                                            <p id="stepDoToday"></p>
+                                        </div>
+                                    </div>
+                                    <div class="cure-step-card">
+                                        <span class="cure-step-num">2</span>
+                                        <div>
+                                            <strong id="step2Label">How to Treat</strong>
+                                            <p id="stepHowToTreat"></p>
+                                        </div>
+                                    </div>
+                                    <div class="cure-step-card">
+                                        <span class="cure-step-num">3</span>
+                                        <div>
+                                            <strong id="step3Label">Prevent Spread</strong>
+                                            <p id="stepPreventSpread"></p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="result-actions">
                                 <button class="btn btn-primary" id="checkAnotherBtn" type="button">
                                     Check Another Image
                                 </button>
-                                <button class="btn btn-outline" data-nav="treatment" type="button">
-                                    View Treatment Guide →
-                                </button>
                                 <button class="btn btn-outline" id="downloadReportBtn" type="button">
                                     Download Report
                                 </button>
-                                <button class="btn btn-outline" id="listenDiagnosisBtn" type="button">
-                                    🔊 Listen to Diagnosis
-                                </button>
+                                <div class="listen-controls">
+                                    <button class="btn btn-outline" id="listenDiagnosisBtn" type="button">
+                                        ▶ Listen to Summary
+                                    </button>
+                                    <button class="btn btn-outline hidden" id="stopDiagnosisBtn" type="button">
+                                        ⏹ Stop
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -363,44 +443,7 @@
             </div>
         </section>
 
-        <!-- 4. TREATMENT GUIDE VIEW -->
-        <section id="view-treatment" class="view">
-            <div class="container page-container">
-                <div class="treatment-hero-banner">
-                    <h2>Treatment Guide</h2>
-                    <p>Learn about Apple and Tomato leaf diseases, symptoms, and how to treat them</p>
-                </div>
-
-                <div class="treatment-controls">
-                    <input type="text" id="treatmentSearch" class="search-input" placeholder="Search for a disease (e.g., Early Blight, Apple Scab)..." aria-label="Search for a disease" />
-                    <div class="filter-pills" id="treatmentFilters">
-                        <button class="filter-pill active" data-crop="All" type="button">All</button>
-                        <button class="filter-pill" data-crop="Apple" type="button">Apple</button>
-                        <button class="filter-pill" data-crop="Tomato" type="button">Tomato</button>
-                    </div>
-                </div>
-
-                <div class="treatment-grid" id="treatmentGrid"></div>
-
-                <!-- Disease Comparison Lab -->
-                <div class="card comparison-lab" style="margin-top: 40px; padding: 28px;">
-                    <div class="comparison-header">
-                        <div>
-                            <h3>Disease Comparison Lab</h3>
-                            <p style="color: var(--text-muted); font-size: 0.92rem;">Compare two diseases side by side using real leaf photographs and verified symptoms</p>
-                        </div>
-                        <div class="comparison-selects">
-                            <select id="compareSelectA" class="lang-select" aria-label="First disease"></select>
-                            <span style="font-weight: 700; color: var(--text-light);">vs</span>
-                            <select id="compareSelectB" class="lang-select" aria-label="Second disease"></select>
-                        </div>
-                    </div>
-                    <div class="comparison-grid" id="comparisonGrid"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. ABOUT VIEW -->
+        <!-- 4. ABOUT VIEW -->
         <section id="view-about" class="view">
             <div class="container page-container">
                 <div class="about-hero">
@@ -587,8 +630,8 @@
             <div class="container page-container">
                 <div class="history-top">
                     <div>
-                        <h2>Detection History</h2>
-                        <p>Your past Apple and Tomato leaf disease analyses</p>
+                        <h2 id="historyHeading">Searched Leaf History</h2>
+                        <p id="historySubheading">Tap any past leaf check to see its full summary and cure steps</p>
                     </div>
                     <button class="btn btn-outline btn-sm" id="clearHistoryBtn" type="button">Clear History</button>
                 </div>
@@ -596,20 +639,20 @@
                 <div class="dashboard-stats" id="dashboardStats">
                     <div class="card stat-card">
                         <span class="stat-num" id="statTotal">0</span>
-                        <span class="stat-label">Total Scans</span>
+                        <span class="stat-label" id="statTotalLabel">Total Scans</span>
                     </div>
                     <div class="card stat-card">
                         <span class="stat-num" id="statHealthy">0</span>
-                        <span class="stat-label">Healthy Leaves</span>
+                        <span class="stat-label" id="statHealthyLabel">Healthy Leaves</span>
                     </div>
                     <div class="card stat-card">
                         <span class="stat-num" id="statDiseased">0</span>
-                        <span class="stat-label">Disease Detections</span>
+                        <span class="stat-label" id="statDiseasedLabel">Disease Detections</span>
                     </div>
                 </div>
 
                 <div class="search-bar-wrap" style="margin: 0 0 24px 0;">
-                    <input type="text" id="historySearch" class="search-input" placeholder="Filter by plant or disease name..." />
+                    <input type="text" id="historySearch" class="search-input" placeholder="Search past scans by crop or problem..." />
                 </div>
 
                 <div id="historyList" class="history-grid"></div>
@@ -748,6 +791,83 @@
                         <p id="modalPrevention"></p>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Past Leaf Scan Summary Modal -->
+    <div class="modal-backdrop hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+        <div class="modal-card card history-summary-modal">
+            <button class="modal-close" id="historyModalCloseBtn" type="button" aria-label="Close summary">✕</button>
+            <div class="history-modal-top">
+                <div class="history-modal-pills">
+                    <span class="crop-tag" id="historyModalCrop"></span>
+                    <span class="cause-badge" id="historyModalCause"></span>
+                </div>
+                <span class="history-date" id="historyModalDate"></span>
+            </div>
+            <h2 class="history-modal-title" id="historyModalTitle"></h2>
+
+            <div class="intensity-card tier-mild" id="historyIntensityCard">
+                <div class="intensity-top">
+                    <h3 id="historyIntensityHeading">How Intense Was It?</h3>
+                    <span class="intensity-pill" id="historyIntensityBadge"></span>
+                </div>
+                <div class="intensity-meter" id="historyIntensityMeter" aria-hidden="true">
+                    <span class="intensity-seg"></span>
+                    <span class="intensity-seg"></span>
+                    <span class="intensity-seg"></span>
+                    <span class="intensity-seg"></span>
+                </div>
+                <p class="intensity-headline" id="historyIntensityHeadline"></p>
+                <p class="intensity-note" id="historyIntensityNote"></p>
+            </div>
+
+            <div class="result-section farmer-explain-box">
+                <h3 id="historyWhatHeading">What Happened to This Leaf</h3>
+                <p id="historyWhatText" class="explain-lead"></p>
+                <div class="explain-subgrid">
+                    <div class="explain-subitem">
+                        <strong id="historyWhyLabel">Why It Happens</strong>
+                        <p id="historyWhyText"></p>
+                    </div>
+                    <div class="explain-subitem">
+                        <strong id="historySignsLabel">What to Look For</strong>
+                        <p id="historySignsText"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommended-box cure-steps-box" style="margin-bottom: 16px;">
+                <h3 id="historyCureHeading">How to Cure &amp; Stop It</h3>
+                <div class="cure-steps-list">
+                    <div class="cure-step-card">
+                        <span class="cure-step-num">1</span>
+                        <div>
+                            <strong id="historyStep1Label">Do Today</strong>
+                            <p id="historyStep1Text"></p>
+                        </div>
+                    </div>
+                    <div class="cure-step-card">
+                        <span class="cure-step-num">2</span>
+                        <div>
+                            <strong id="historyStep2Label">How to Treat</strong>
+                            <p id="historyStep2Text"></p>
+                        </div>
+                    </div>
+                    <div class="cure-step-card">
+                        <span class="cure-step-num">3</span>
+                        <div>
+                            <strong id="historyStep3Label">Prevent Spread</strong>
+                            <p id="historyStep3Text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-modal-actions">
+                <button class="btn btn-primary btn-sm" id="historyListenBtn" type="button">▶ Listen to Summary</button>
+                <button class="btn btn-outline btn-sm" id="historyModalDoneBtn" type="button">Close</button>
             </div>
         </div>
     </div>

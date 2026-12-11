@@ -1,11 +1,14 @@
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 from flask import Flask, render_template, request, jsonify, session
 
 sys.path.insert(0, os.path.dirname(__file__))
 from utils.model_utils import load_model, predict, demo_predict, DISEASE_INFO, get_treatment_tip
+from utils.farmer_guides import build_farmer_report
+from utils.weather_utils import build_weather_response
 from utils.db import (
     init_db,
     create_user,
@@ -104,6 +107,9 @@ def me():
     return jsonify({"user": user})
 
 
+DISPLAY_TO_CLASS = {info["display"]: key for key, info in DISEASE_INFO.items()}
+
+
 @app.route("/api/history", methods=["GET", "DELETE"])
 def history():
     user_id = session.get("user_id")
@@ -115,6 +121,15 @@ def history():
         return jsonify({"ok": True})
 
     records = get_user_predictions(user_id)
+    for rec in records:
+        resolved_class = (rec.get("class_name") or "").strip() or DISPLAY_TO_CLASS.get(rec.get("disease_name", ""), "unknown")
+        rec["class_name"] = resolved_class
+        rec["farmer_report"] = build_farmer_report(
+            class_name=resolved_class,
+            severity=rec.get("severity", "Unknown"),
+            confidence_pct=float(rec.get("confidence") or 0.0),
+            affected_area_pct=float(rec.get("affected_area_pct") or 0.0),
+        )
     return jsonify({"history": records})
 
 
@@ -159,31 +174,103 @@ def export_profile_data():
 
 @app.route("/api/weather", methods=["GET"])
 def weather_risk():
-    lat = request.args.get("lat", "28.61")
-    lon = request.args.get("lon", "77.20")
-    url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m"
+    try:
+        lat = float(request.args.get("lat", "28.61"))
+        lon = float(request.args.get("lon", "77.20"))
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            raise ValueError("Coordinates out of range")
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid location coordinates."}), 400
+
+    url = (
+        f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+        "&current=temperature_2m,relative_humidity_2m,precipitation"
+        "&daily=temperature_2m_max,temperature_2m_min,relative_humidity_2m_max,precipitation_sum"
+        "&timezone=auto&forecast_days=3"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        current = data.get("current", {})
+        if current.get("temperature_2m") is None or current.get("relative_humidity_2m") is None:
+            return jsonify({"error": "Weather data unavailable."}), 502
+        return jsonify(build_weather_response(data))
+    except Exception:
+        return jsonify({"error": "Could not fetch live weather data."}), 502
+
+
+@app.route("/api/weather/search", methods=["GET"])
+def weather_location_search():
+    query = (request.args.get("q") or "").strip()
+    if len(query) < 2:
+        return jsonify({"error": "Please enter at least 2 letters of your city or town."}), 400
+
+    encoded = urllib.parse.quote(query)
+    url = f"https://geocoding-api.open-meteo.com/v1/search?name={encoded}&count=5&language=en&format=json"
     try:
         with urllib.request.urlopen(url, timeout=6) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        current = data.get("current", {})
-        temp = current.get("temperature_2m")
-        hum = current.get("relative_humidity_2m")
-        if temp is None or hum is None:
-            return jsonify({"error": "Weather data unavailable."}), 502
-
-        if hum >= 75 and 15 <= temp <= 28:
-            risk = "High Fungal Risk"
-            note = "Warm, humid air favors Apple Scab & Tomato Early/Late Blight. Avoid overhead watering."
-        elif hum >= 60:
-            risk = "Moderate Risk"
-            note = "Monitor lower leaves and ensure good canopy airflow."
-        else:
-            risk = "Low Fungal Risk"
-            note = "Dry conditions are less favorable for fungal spore spread."
-
-        return jsonify({"temperature": temp, "humidity": hum, "risk": risk, "note": note})
+        results = []
+        for item in data.get("results") or []:
+            parts = [item.get("name"), item.get("admin1"), item.get("country")]
+            label = ", ".join(p for p in parts if p)
+            results.append({
+                "label": label,
+                "name": item.get("name", query),
+                "lat": item.get("latitude"),
+                "lon": item.get("longitude"),
+            })
+        return jsonify({"results": results})
     except Exception:
-        return jsonify({"error": "Could not fetch live weather data."}), 502
+        return jsonify({"error": "Could not search location right now."}), 502
+
+
+@app.route("/api/weather/reverse", methods=["GET"])
+def weather_reverse_lookup():
+    try:
+        lat = float(request.args.get("lat", ""))
+        lon = float(request.args.get("lon", ""))
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            raise ValueError("Coordinates out of range")
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid coordinates."}), 400
+
+    url = (
+        "https://api.bigdatacloud.net/data/reverse-geocode-client"
+        f"?latitude={lat}&longitude={lon}&localityLanguage=en"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=3) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        place = data.get("city") or data.get("locality") or ""
+        region = data.get("principalSubdivision") or ""
+        label = ", ".join(p for p in (place, region) if p)
+        return jsonify({"label": label})
+    except Exception:
+        return jsonify({"label": ""})
+
+
+@app.route("/api/weather/ip-location", methods=["GET"])
+def weather_ip_location():
+    forwarded = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    client_ip = forwarded or (request.remote_addr or "")
+    is_local = client_ip in ("", "127.0.0.1", "::1") or client_ip.startswith(("10.", "192.168.", "172."))
+    url = "https://ipwho.is/" if is_local else f"https://ipwho.is/{urllib.parse.quote(client_ip)}"
+    try:
+        with urllib.request.urlopen(url, timeout=4) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if not data.get("success") or data.get("latitude") is None or data.get("longitude") is None:
+            return jsonify({"error": "Could not detect current location."}), 502
+        city = data.get("city") or ""
+        region = data.get("region") or ""
+        label = ", ".join(p for p in (city, region) if p) or "Current Location"
+        return jsonify({
+            "lat": data.get("latitude"),
+            "lon": data.get("longitude"),
+            "label": label,
+        })
+    except Exception:
+        return jsonify({"error": "Could not detect current location."}), 502
 
 
 @app.route("/api/chat", methods=["POST"])
@@ -203,16 +290,35 @@ def chat():
 
     if "latest" in q or "detection" in q or "result" in q or "जांच" in q or "परिणाम" in q:
         if latest and latest.get("display_name"):
-            if is_hindi:
+            farmer_report = latest.get("farmer_report") or {}
+            lang_key = "hi" if is_hindi else "en"
+            localized = farmer_report.get(lang_key)
+            if localized:
+                steps = localized.get("steps", {})
+                if is_hindi:
+                    reply = (
+                        f"आपकी पिछली जांच: {localized.get('display_name', latest['display_name'])}। "
+                        f"गंभीरता: {localized.get('intensity_headline', '')}। "
+                        f"{localized.get('what_is_it', '')} "
+                        f"आज क्या करें: {steps.get('do_today', '')} "
+                        f"इलाज: {steps.get('how_to_treat', '')}"
+                    )
+                else:
+                    reply = (
+                        f"Your latest scan: {localized.get('display_name', latest['display_name'])}. "
+                        f"Intensity: {localized.get('intensity_headline', '')}. "
+                        f"{localized.get('what_is_it', '')} "
+                        f"Do today: {steps.get('do_today', '')} "
+                        f"How to treat: {steps.get('how_to_treat', '')}"
+                    )
+            elif is_hindi:
                 reply = (
-                    f"आपकी पिछली जांच में {latest['display_name']} "
-                    f"({latest.get('confidence', 0)}% विश्वास) पाया गया है। "
+                    f"आपकी पिछली जांच में {latest['display_name']} पाया गया है। "
                     f"सुझाया गया उपचार: {latest.get('treatment', '')}"
                 )
             else:
                 reply = (
-                    f"Your latest scan detected {latest['display_name']} "
-                    f"with {latest.get('confidence', 0)}% confidence. "
+                    f"Your latest scan detected {latest['display_name']}. "
                     f"{latest.get('description', '')} "
                     f"Recommended action: {latest.get('treatment', '')}"
                 )
@@ -315,6 +421,8 @@ def predict_route():
             severity=result.get("severity", "Unknown"),
             description=result.get("description", ""),
             treatment=result.get("treatment", ""),
+            class_name=result.get("class_name", ""),
+            affected_area_pct=result.get("affected_area_pct", 0.0),
         )
 
     return jsonify(result)

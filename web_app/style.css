@@ -2172,7 +2172,64 @@ main {
     margin-bottom: 8px;
 }
 
+.weather-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.weather-loc-pill {
+    background: var(--green-pill);
+    color: var(--green-dark);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.weather-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.weather-search-form {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    min-width: 210px;
+}
+
+.weather-search-input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.88rem;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.weather-search-status {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
 .weather-risk-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.weather-metrics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
@@ -2187,18 +2244,197 @@ main {
 
 .weather-metric strong {
     display: block;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     color: var(--green-dark);
+    margin-bottom: 4px;
 }
 
 .weather-metric span {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
+    line-height: 1.4;
+    display: block;
+}
+
+.weather-metric-risk.tier-high {
+    border-left: 4px solid #c62828;
+    background: #fff7f7;
+}
+.weather-metric-risk.tier-high strong {
+    color: #b71c1c;
+}
+
+.weather-metric-risk.tier-moderate {
+    border-left: 4px solid #d97706;
+    background: #fffbeb;
+}
+.weather-metric-risk.tier-moderate strong {
+    color: #92400e;
+}
+
+.weather-metric-risk.tier-pest {
+    border-left: 4px solid #ea580c;
+    background: #fff7ed;
+}
+.weather-metric-risk.tier-pest strong {
+    color: #9a3412;
+}
+
+.weather-metric-risk.tier-low {
+    border-left: 4px solid #2e7d32;
+}
+
+.weather-watch-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+}
+
+.weather-section-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+.weather-disease-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.weather-disease-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.weather-disease-pill:hover {
+    border-color: var(--green-accent);
+    background: var(--surface-soft);
+}
+
+.weather-disease-pill .pill-crop {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    background: var(--green-pill);
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+.weather-outlook-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.outlook-day-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+}
+
+.outlook-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.outlook-day-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.outlook-tier-dot {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.outlook-tier-dot.tier-high {
+    background: #ffebee;
+    color: #b71c1c;
+}
+.outlook-tier-dot.tier-moderate {
+    background: #fef3c7;
+    color: #92400e;
+}
+.outlook-tier-dot.tier-pest {
+    background: #ffedd5;
+    color: #9a3412;
+}
+.outlook-tier-dot.tier-low {
+    background: #dcf3de;
+    color: #1b5e20;
+}
+
+.outlook-day-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.result-weather-alert {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    border-left: 4px solid #d97706;
+    background: #fffbeb;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.result-weather-alert.tier-high {
+    border-left-color: #c62828;
+    background: #fff5f5;
+}
+
+.result-weather-alert.tier-pest {
+    border-left-color: #ea580c;
+    background: #fff7ed;
+}
+
+.result-weather-alert.tier-low {
+    border-left-color: #2e7d32;
+    background: var(--surface-soft);
+}
+
+.result-weather-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 0.94rem;
+    color: var(--text);
+}
+
+.result-weather-alert p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
 }
 
 @media (max-width: 760px) {
     .comparison-grid,
-    .weather-risk-body {
+    .weather-metrics-grid,
+    .weather-outlook-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -2232,4 +2468,328 @@ body.auth-page-active .chat-panel {
 
 .recommended-box {
     border-left: 4px solid var(--green-dark);
+}
+
+/* Farmer-Friendly Results Blocks */
+.gradcam-legend {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.result-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.result-pills-row .confidence-badge {
+    margin-bottom: 0;
+}
+
+.cause-badge {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.86rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.farmer-explain-box .explain-lead {
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+.explain-subgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+}
+
+.explain-subitem strong {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+}
+
+.explain-subitem p {
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Block B: Intensity Meter Card */
+.intensity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid #d97706;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+
+.intensity-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.intensity-top h3 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.intensity-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.intensity-meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.intensity-seg {
+    height: 8px;
+    border-radius: 999px;
+    background: #e5ece5;
+    transition: background-color 0.25s ease;
+}
+
+.intensity-headline {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.intensity-note {
+    font-size: 0.89rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-bottom: 10px;
+}
+
+.damage-estimate {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+/* Intensity Tiers */
+.intensity-card.tier-healthy {
+    border-left-color: #2e7d32;
+}
+.intensity-card.tier-healthy .intensity-pill {
+    background: #dcf3de;
+    color: #1b5e20;
+}
+.intensity-card.tier-healthy .intensity-seg.filled {
+    background: #2e7d32;
+}
+
+.intensity-card.tier-mild {
+    border-left-color: #d97706;
+}
+.intensity-card.tier-mild .intensity-pill {
+    background: #fef3c7;
+    color: #92400e;
+}
+.intensity-card.tier-mild .intensity-seg.filled {
+    background: #d97706;
+}
+
+.intensity-card.tier-serious {
+    border-left-color: #ea580c;
+}
+.intensity-card.tier-serious .intensity-pill {
+    background: #ffedd5;
+    color: #9a3412;
+}
+.intensity-card.tier-serious .intensity-seg.filled {
+    background: #ea580c;
+}
+
+.intensity-card.tier-urgent {
+    border-left-color: #c62828;
+}
+.intensity-card.tier-urgent .intensity-pill {
+    background: #ffebee;
+    color: #b71c1c;
+}
+.intensity-card.tier-urgent .intensity-seg.filled {
+    background: #c62828;
+}
+
+/* Block C: 3-Step Cure Cards */
+.cure-steps-box h3 {
+    margin-bottom: 12px;
+}
+
+.cure-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cure-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.cure-step-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--green-dark);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+.cure-step-card strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 3px;
+}
+
+.cure-step-card p {
+    font-size: 0.9rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+@media (max-width: 760px) {
+    .explain-subgrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.listen-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.listen-controls .btn.is-playing {
+    background: var(--green-pill);
+    border-color: var(--green-accent);
+    color: var(--green-dark);
+}
+
+.listen-controls .btn.is-paused {
+    background: var(--warning-bg);
+    border-color: #d97706;
+    color: #92400e;
+}
+
+/* Clickable Searched History Cards & Summary Modal */
+.history-card-clickable {
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.history-card-clickable:hover,
+.history-card-clickable:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--green-accent);
+    box-shadow: var(--shadow);
+    outline: none;
+}
+
+.history-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    margin-top: 4px;
+}
+
+.history-view-link {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--green-dark);
+}
+
+.history-summary-modal {
+    max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 28px;
+}
+
+.history-modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-right: 34px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.history-modal-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.history-modal-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 14px;
+}
+
+.history-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
 }

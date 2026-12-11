@@ -9,6 +9,8 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
 
+from .farmer_guides import build_farmer_report
+
 
 # CNN model - same architecture we used for training
 class PlantDiseaseModel(nn.Module):
@@ -534,11 +536,18 @@ def predict(image_bytes, model, class_names, device):
         gradcam_image = None
 
     affected_area_pct = 0.0 if "healthy" in class_name.lower() else estimate_affected_area(image)
+    confidence_pct = round(float(confidence.item() * 100), 2)
+    farmer_report = build_farmer_report(
+        class_name=class_name,
+        severity=info["severity"],
+        confidence_pct=confidence_pct,
+        affected_area_pct=affected_area_pct,
+    )
 
     return {
         "class_name": class_name,
         "display_name": info["display"],
-        "confidence": round(float(confidence.item() * 100), 2),
+        "confidence": confidence_pct,
         "description": get_simple_description(class_name, info["description"]),
         "severity": info["severity"],
         "color": info["color"],
@@ -546,6 +555,7 @@ def predict(image_bytes, model, class_names, device):
         "treatment": get_treatment_tip(class_name),
         "top_predictions": top_predictions,
         "gradcam_image": gradcam_image,
+        "farmer_report": farmer_report,
     }
 
 
@@ -561,5 +571,11 @@ def demo_predict(image_bytes, class_names):
         "color": info["color"],
         "treatment": "Train the model with python training.py to enable live disease diagnosis and care recommendations.",
         "top_predictions": [],
+        "farmer_report": build_farmer_report(
+            class_name="unknown",
+            severity="Unknown",
+            confidence_pct=0.0,
+            affected_area_pct=0.0,
+        ),
     }
 

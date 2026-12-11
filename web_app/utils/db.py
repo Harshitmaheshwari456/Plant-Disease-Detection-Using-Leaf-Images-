@@ -32,6 +32,8 @@ def init_db():
                 user_id INTEGER NOT NULL,
                 plant_name TEXT NOT NULL,
                 disease_name TEXT NOT NULL,
+                class_name TEXT DEFAULT '',
+                affected_area_pct REAL DEFAULT 0.0,
                 confidence REAL NOT NULL,
                 severity TEXT NOT NULL,
                 description TEXT NOT NULL,
@@ -41,6 +43,11 @@ def init_db():
             )
             """
         )
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(predictions)").fetchall()}
+        if "class_name" not in cols:
+            conn.execute("ALTER TABLE predictions ADD COLUMN class_name TEXT DEFAULT ''")
+        if "affected_area_pct" not in cols:
+            conn.execute("ALTER TABLE predictions ADD COLUMN affected_area_pct REAL DEFAULT 0.0")
         conn.commit()
 
 
@@ -82,15 +89,39 @@ def get_user_by_id(user_id):
     return dict(row) if row else None
 
 
-def save_prediction(user_id, plant_name, disease_name, confidence, severity, description, treatment):
+def save_prediction(
+    user_id,
+    plant_name,
+    disease_name,
+    confidence,
+    severity,
+    description,
+    treatment,
+    class_name="",
+    affected_area_pct=0.0,
+):
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M")
     with get_connection() as conn:
         conn.execute(
             """
-            INSERT INTO predictions (user_id, plant_name, disease_name, confidence, severity, description, treatment, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO predictions (
+                user_id, plant_name, disease_name, class_name, affected_area_pct,
+                confidence, severity, description, treatment, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (user_id, plant_name, disease_name, confidence, severity, description, treatment, created_at),
+            (
+                user_id,
+                plant_name,
+                disease_name,
+                class_name,
+                float(affected_area_pct or 0.0),
+                confidence,
+                severity,
+                description,
+                treatment,
+                created_at,
+            ),
         )
         conn.commit()
 
@@ -99,7 +130,8 @@ def get_user_predictions(user_id):
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT id, plant_name, disease_name, confidence, severity, description, treatment, created_at
+            SELECT id, plant_name, disease_name, class_name, affected_area_pct,
+                   confidence, severity, description, treatment, created_at
             FROM predictions
             WHERE user_id = ?
             ORDER BY id DESC
