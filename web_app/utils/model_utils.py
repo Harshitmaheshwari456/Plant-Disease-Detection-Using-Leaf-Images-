@@ -1,3 +1,4 @@
+import base64
 import io
 import json
 import os
@@ -341,25 +342,210 @@ def load_model(model_dir):
     return None, fallback_class_names, device, True
 
 
+TREATMENT_TIPS = {
+    "Apple_scab": "Prune infected leaves and fallen debris; apply a protective fungicide (e.g., captan or sulfur) early in the growing season and improve canopy airflow.",
+    "Apple_Black_rot": "Remove mummified fruit and dead wood, prune cankers, and apply recommended fungicides during wet spring weather.",
+    "Apple_Cedar_apple_rust": "Remove nearby juniper/cedar hosts if possible, prune affected leaves, and use rust-resistant apple varieties or preventive fungicides.",
+    "Apple_healthy": "No treatment needed. Continue regular watering, balanced fertilization, and periodic leaf inspection.",
+    "Tomato_Bacterial_spot": "Avoid overhead watering, remove heavily infected leaves, sanitize tools, and apply copper-based bactericides if needed.",
+    "Tomato_Early_blight": "Mulch around the base to prevent soil splash, prune lower affected leaves, and rotate crops; use a copper or chlorothalonil fungicide if spreading.",
+    "Tomato_Late_blight": "Remove and destroy infected plants immediately to prevent rapid spread; avoid wet foliage and apply targeted fungicides.",
+    "Tomato_Leaf_Mold": "Increase greenhouse/garden ventilation, reduce humidity, water at soil level, and remove lower infected leaves.",
+    "Tomato_Septoria_leaf_spot": "Remove spotted lower leaves, water at the base, mulch soil, and practice 2–3 year crop rotation.",
+    "Tomato_Spider_mites": "Rinse undersides of leaves with water, introduce predatory mites, or apply insecticidal soap / neem oil.",
+    "Tomato_Target_Spot": "Improve air circulation, avoid overhead irrigation, remove infected foliage, and apply appropriate fungicides.",
+    "Tomato_Yellow_Leaf_Curl_Virus": "Control whitefly vectors using sticky traps or neem oil, and remove infected plants early to protect healthy crops.",
+    "Tomato_mosaic_virus": "Wash hands and disinfect tools after handling plants, remove infected plants, and use resistant tomato cultivars.",
+    "Tomato_healthy": "No treatment needed. Maintain consistent watering at the root zone and monitor regularly for pests.",
+}
+
+
+def get_treatment_tip(class_name):
+    return TREATMENT_TIPS.get(
+        class_name,
+        "Isolate affected foliage, avoid overhead watering, and consult local agricultural extension guidelines.",
+    )
+
+
+import numpy as np
+
+
+def validate_leaf_image(image):
+    """Stage 1: Verify the image contains a plant leaf before running disease classification."""
+    width, height = image.size
+    if width < 64 or height < 64:
+        return False, "invalid", "Image resolution is too low. Please upload a clear leaf photo."
+
+    # Resize for fast HSV analysis
+    small = image.resize((128, 128))
+    hsv = np.array(small.convert("HSV"), dtype=np.float32)
+    h = hsv[:, :, 0] * (360.0 / 255.0)
+    s = hsv[:, :, 1] / 255.0
+    v = hsv[:, :, 2] / 255.0
+
+    # Foliage hues: green (60-170 deg) + yellow/brown diseased leaf hues (25-60 deg)
+    green_mask = (h >= 55) & (h <= 170) & (s >= 0.15) & (v >= 0.12)
+    diseased_leaf_mask = (h >= 22) & (h < 55) & (s >= 0.20) & (v >= 0.15)
+
+    green_ratio = float(np.mean(green_mask))
+    foliage_ratio = float(np.mean(green_mask | diseased_leaf_mask))
+
+    if green_ratio < 0.06 and foliage_ratio < 0.12:
+        return (
+            False,
+            "invalid",
+            "No plant leaf detected. Please upload a clear image of a supported Apple or Tomato leaf.",
+        )
+
+    return True, "ok", ""
+
+
+def generate_gradcam(model, image_tensor, orig_image, class_idx):
+    """Compute a real Grad-CAM attention overlay from the last conv block of EfficientNet-B0."""
+    activations = []
+    gradients = []
+
+    target_layer = model.features[-1]
+    fwd_handle = target_layer.register_forward_hook(lambda m, inp, out: activations.append(out))
+    bwd_handle = target_layer.register_full_backward_hook(lambda m, gin, gout: gradients.append(gout[0]))
+
+    try:
+        model.zero_grad()
+        logits = model(image_tensor)
+        logits[0, class_idx].backward()
+
+        act = activations[0].detach()[0]       # (C, H, W)
+        grad = gradients[0].detach()[0]        # (C, H, W)
+        weights = grad.mean(dim=(1, 2), keepdim=True)
+        cam = torch.relu((weights * act).sum(dim=0))
+        cam_np = cam.cpu().numpy()
+        if cam_np.max() > 0:
+            cam_np = cam_np / cam_np.max()
+
+        # Resize heatmap to match original image
+        w, h = orig_image.size
+        cam_img = Image.fromarray((cam_np * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR)
+        heat = np.array(cam_img, dtype=np.float32) / 255.0
+
+        # Simple jet-like RGB colormap (blue -> green -> yellow -> red)
+        r = np.clip(1.5 - np.abs(4.0 * heat - 3.0), 0, 1)
+        g = np.clip(1.5 - np.abs(4.0 * heat - 2.0), 0, 1)
+        b = np.clip(1.5 - np.abs(4.0 * heat - 1.0), 0, 1)
+        heatmap_rgb = (np.stack([r, g, b], axis=-1) * 255).astype(np.uint8)
+
+        orig_np = np.array(orig_image, dtype=np.float32)
+        overlay = np.clip(0.58 * orig_np + 0.42 * heatmap_rgb.astype(np.float32), 0, 255).astype(np.uint8)
+
+        buf = io.BytesIO()
+        Image.fromarray(overlay).save(buf, format="PNG")
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    finally:
+        fwd_handle.remove()
+        bwd_handle.remove()
+
+
+def estimate_affected_area(image):
+    """Estimate the percentage of visible leaf area showing necrotic/chlorotic lesions."""
+    small = image.resize((128, 128))
+    hsv = np.array(small.convert("HSV"), dtype=np.float32)
+    h = hsv[:, :, 0] * (360.0 / 255.0)
+    s = hsv[:, :, 1] / 255.0
+    v = hsv[:, :, 2] / 255.0
+
+    healthy_green = (h >= 60) & (h <= 170) & (s >= 0.15) & (v >= 0.12)
+    lesion_mask = (h >= 15) & (h < 60) & (s >= 0.18) & (v >= 0.12)
+    total_leaf = np.sum(healthy_green | lesion_mask)
+    if total_leaf == 0:
+        return 0.0
+    return round(float(np.sum(lesion_mask) / total_leaf * 100.0), 1)
+
+
+SIMPLE_DISEASE_NOTES = {
+    "Apple_scab": "Dark olive or brown spots appear on the leaves. Leaves may turn yellow and fall off early.",
+    "Apple_Black_rot": "Brown spots with purple edges appear on leaves, and fruits can rot and turn black.",
+    "Apple_Cedar_apple_rust": "Bright orange-yellow spots appear on the top of apple leaves.",
+    "Apple_healthy": "This apple leaf looks completely healthy with no signs of disease.",
+    "Tomato_Bacterial_spot": "Small dark water-soaked spots appear on leaves and can spread during rain.",
+    "Tomato_Early_blight": "Dark brown spots with ring-like circles appear on older lower leaves first.",
+    "Tomato_Late_blight": "Large dark wet-looking patches appear on leaves and can spread very fast.",
+    "Tomato_Leaf_Mold": "Yellow patches appear on top of the leaf with fuzzy olive-green mold underneath.",
+    "Tomato_Septoria_leaf_spot": "Many small round spots with dark edges and gray centers appear on lower leaves.",
+    "Tomato_Spider_mites": "Tiny yellow dots appear on leaves, often with very fine webs underneath.",
+    "Tomato_Target_Spot": "Brown round spots with ring patterns appear on leaves and weaken the plant.",
+    "Tomato_Yellow_Leaf_Curl_Virus": "Leaves curl upward, turn yellow, and the plant stops growing properly.",
+    "Tomato_mosaic_virus": "Leaves show patchy light and dark green colors and may curl or look twisted.",
+    "Tomato_healthy": "This tomato leaf looks completely healthy with no signs of disease.",
+}
+
+
+def get_simple_description(class_name, fallback):
+    return SIMPLE_DISEASE_NOTES.get(class_name, fallback)
+
+
 def predict(image_bytes, model, class_names, device):
-    """Run the neural network and return its measured softmax probability."""
+    """Two-stage pipeline: Stage 1 leaf validation -> Stage 2 CNN disease classification."""
     if model is None:
         raise RuntimeError("No trained model is available. Train the Apple and Tomato model first.")
     with Image.open(io.BytesIO(image_bytes)) as opened_image:
         image = opened_image.convert("RGB")
+
+    is_valid, status, msg = validate_leaf_image(image)
+    if not is_valid:
+        return {
+            "validation_failed": True,
+            "class_name": status,
+            "error": msg,
+        }
+
     image_tensor = INFERENCE_TRANSFORM(image).unsqueeze(0).to(device)
     with torch.no_grad():
         probabilities = torch.softmax(model(image_tensor), dim=1)[0]
-    confidence, index = torch.max(probabilities, dim=0)
+
+    # Check prediction entropy / confidence to abstain on unsupported plants
+    entropy = float(-torch.sum(probabilities * torch.log(probabilities + 1e-8)).item())
+    top_k = min(3, len(class_names))
+    top_probs, top_indices = torch.topk(probabilities, k=top_k)
+
+    confidence = top_probs[0]
+    if float(confidence.item()) < 0.45 or entropy > 1.85:
+        return {
+            "validation_failed": True,
+            "class_name": "unsupported",
+            "error": "This plant type is currently not supported. Please upload an Apple or Tomato leaf.",
+        }
+    index = top_indices[0]
     class_name = class_names[index.item()]
     info = get_disease_info(class_name)
+
+    top_predictions = []
+    for prob, idx in zip(top_probs, top_indices):
+        cname = class_names[idx.item()]
+        cinfo = get_disease_info(cname)
+        top_predictions.append({
+            "class_name": cname,
+            "display_name": cinfo["display"],
+            "confidence": round(float(prob.item() * 100), 2),
+        })
+
+    gradcam_image = None
+    try:
+        gradcam_image = generate_gradcam(model, image_tensor, image, index.item())
+    except Exception:
+        gradcam_image = None
+
+    affected_area_pct = 0.0 if "healthy" in class_name.lower() else estimate_affected_area(image)
+
     return {
         "class_name": class_name,
         "display_name": info["display"],
         "confidence": round(float(confidence.item() * 100), 2),
-        "description": info["description"],
+        "description": get_simple_description(class_name, info["description"]),
         "severity": info["severity"],
         "color": info["color"],
+        "affected_area_pct": affected_area_pct,
+        "treatment": get_treatment_tip(class_name),
+        "top_predictions": top_predictions,
+        "gradcam_image": gradcam_image,
     }
 
 
@@ -373,5 +559,7 @@ def demo_predict(image_bytes, class_names):
         "description": "No trained Apple and Tomato model is available. Run training.py before analysing images.",
         "severity": info["severity"],
         "color": info["color"],
+        "treatment": "Train the model with python training.py to enable live disease diagnosis and care recommendations.",
+        "top_predictions": [],
     }
 

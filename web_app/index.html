@@ -4,178 +4,804 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Plant Disease Predictor</title>
+    <title>Plant Disease Detection</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/style.css" />
 </head>
 
 <body>
-
-    <!-- navbar -->
+    <!-- Website-Wide Animated Botanical Background -->
+    <div class="botanical-bg" aria-hidden="true">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <svg class="bg-leaf bg-leaf-1" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M54 10C34 10 18 22 12 42c-2 7 0 12 0 12s5 2 12 0c20-6 32-22 30-44z" />
+        </svg>
+        <svg class="bg-leaf bg-leaf-2" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M54 10C34 10 18 22 12 42c-2 7 0 12 0 12s5 2 12 0c20-6 32-22 30-44z" />
+        </svg>
+        <svg class="bg-leaf bg-leaf-3" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M54 10C34 10 18 22 12 42c-2 7 0 12 0 12s5 2 12 0c20-6 32-22 30-44z" />
+        </svg>
+    </div>
+    <!-- Top Navigation -->
     <header class="header">
-        <div class="header-inner">
-            <div class="brand"><span class="brand-mark">✦</span> Plant Disease Predictor</div>
-            <nav>
-                <a href="#how-it-works">How it works</a>
-                <a href="#upload-section">Try it</a>
+        <div class="container header-inner">
+            <a href="#home" class="brand" data-nav="home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                    </svg>
+                </span>
+                <span>Plant Disease Detection</span>
+            </a>
+
+            <nav class="nav" aria-label="Main navigation">
+                <a href="#home" class="nav-link active" data-nav="home">Home</a>
+                <a href="#detect" class="nav-link" data-nav="detect">Detect</a>
+                <a href="#treatment" class="nav-link" data-nav="treatment">Treatment</a>
+                <a href="#history" class="nav-link auth-only hidden" data-nav="history">History</a>
+                <a href="#about" class="nav-link" data-nav="about">About</a>
             </nav>
+
+            <div class="header-actions">
+                <select id="langSelect" class="lang-select" aria-label="Select language">
+                    <option value="en-US">English</option>
+                    <option value="hi-IN">हिन्दी (Hindi)</option>
+                </select>
+                <button class="btn btn-outline btn-sm guest-only" data-nav="login" type="button">Login</button>
+                <button class="btn btn-primary btn-sm guest-only" data-nav="signup" type="button">Sign Up</button>
+                <button class="btn btn-outline btn-sm auth-only hidden" data-nav="profile" id="navProfileBtn" type="button">Profile</button>
+                <button class="btn btn-primary btn-sm auth-only hidden" id="navLogoutBtn" type="button">Logout</button>
+            </div>
         </div>
     </header>
 
-    <!-- hero section -->
-    <section class="hero">
-        <div class="hero-content">
-            <span class="hero-badge">CNN-powered · Apple &amp; Tomato leaf diseases</span>
-            <h1 class="hero-title">
-                Detect Plant Diseases<br />
-                <span class="hero-gradient">from a Leaf Photo</span>
-            </h1>
-            <p class="hero-subtitle">
-                Upload a clear Apple or Tomato leaf image. The trained model predicts the
-                condition and gives you a confidence score in seconds.
-            </p>
-            <div class="hero-stats" aria-label="Project performance summary">
-                <div class="hero-stat"><strong>98.94%</strong><span>Test accuracy</span></div>
-                <div class="hero-stat"><strong>14</strong><span>Leaf conditions</span></div>
-                <div class="hero-stat"><strong>2</strong><span>Supported plants</span></div>
-            </div>
-            <a href="#upload-section" class="btn btn-primary btn-lg">Upload a Leaf Image <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-            <div class="hero-blob">
-                <div class="blob-inner">
-                    <div class="blob-emoji">🌿</div>
-                </div>
-            </div>
-            <span class="fl fl-1">🍂</span>
-            <span class="fl fl-2">🍃</span>
-            <span class="fl fl-3">🌱</span>
-        </div>
-    </section>
-
-    <!-- how it works -->
-    <section class="steps-section" id="how-it-works">
-        <h2 class="section-title">How it Works</h2>
-        <div class="steps-grid">
-            <div class="step-card">
-                <div class="step-icon step-icon-blue">📷</div>
-                <h3>1. Upload</h3>
-                <p>Choose or drag & drop a clear photo of the affected leaf.</p>
-            </div>
-            <div class="step-card">
-                <div class="step-icon step-icon-purple">🧠</div>
-                <h3>2. Analyse</h3>
-                <p>Our CNN model processes the image through convolutional layers and classifies the disease.</p>
-            </div>
-            <div class="step-card">
-                <div class="step-icon step-icon-green">📋</div>
-                <h3>3. Get Results</h3>
-                <p>See the disease name, confidence score, and some useful information instantly.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- upload & result -->
-    <section class="upload-section" id="upload-section">
-
-        {% if demo_mode %}
-        <div class="demo-banner">
-            ⚠️ <strong>Model required</strong> — Train the Apple and Tomato model with
-            <code>python training.py</code> before requesting a diagnosis.
-        </div>
-        {% endif %}
-
-        <h2 class="section-title">Diagnose Your Plant</h2>
-        <p class="section-subtitle">Upload a close-up Apple or Tomato leaf photo for the best accuracy.</p>
-
-        <div class="upload-layout">
-
-            <!-- left: upload box -->
-            <div class="card upload-card" id="uploadCard">
-
-                <!-- drop zone -->
-                <div class="drop-zone" id="dropZone">
-                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
-                    <div class="drop-icon">☁️</div>
-                    <p class="drop-primary">Drag & drop your image here</p>
-                    <p class="drop-secondary">or</p>
-                    <button class="btn btn-outline" id="browseBtn" type="button">Browse Files</button>
-                    <p class="drop-hint">JPG, PNG, WEBP — up to 16 MB</p>
-                </div>
-
-                <!-- image preview (shown after selecting a file) -->
-                <div class="preview-area hidden" id="previewArea">
-                    <img id="previewImg" src="" alt="Preview" class="preview-img" />
-                    <p class="preview-meta" id="previewMeta"></p>
-                    <div class="preview-actions">
-                        <button class="btn btn-outline btn-sm" id="changeBtn" type="button">Change Image</button>
-                        <button class="btn btn-primary" id="predictBtn" type="button">🔍 Predict Disease</button>
-                    </div>
-                </div>
-
-                <!-- error message -->
-                <div class="error-box hidden" id="errorBox">
-                    ⚠️ <span id="errorMsg"></span>
-                </div>
-
-            </div>
-
-            <!-- right: result box -->
-            <div class="card result-card hidden" id="resultCard">
-
-                <!-- loading spinner -->
-                <div class="loading-state" id="loadingState">
-                    <div class="spinner"></div>
-                    <p>Analysing leaf image...</p>
-                </div>
-
-                <!-- result (shown after prediction) -->
-                <div class="result-content hidden" id="resultContent">
-                    <span class="result-badge" id="resultBadge"></span>
-                    <h3 class="result-disease" id="resultDisease"></h3>
-
-                    <div class="confidence-block">
-                        <div class="confidence-label">
-                            <span>Confidence</span>
-                            <span id="confidenceText" class="confidence-pct"></span>
-                        </div>
-                        <div class="confidence-bar-bg">
-                            <div class="confidence-bar" id="confidenceBar"></div>
+    <main>
+        <!-- 1. HOME VIEW -->
+        <section id="view-home" class="view">
+            <div class="hero-section">
+                <div class="container hero-grid">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            Detect. Diagnose.<br />
+                            <span class="text-accent">Protect.</span>
+                        </h1>
+                        <p class="hero-subtitle">
+                            Identify Apple and Tomato plant diseases from leaf images and help keep your crops healthy.
+                        </p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary" data-nav="detect" type="button">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="17 8 12 3 7 8" />
+                                    <line x1="12" y1="3" x2="12" y2="15" />
+                                </svg>
+                                Upload Leaf Image
+                            </button>
+                            <button class="btn btn-outline" data-nav="about" type="button">
+                                Learn More
+                            </button>
                         </div>
                     </div>
 
-                    <div class="severity-row">
-                        <span class="severity-label">Severity:</span>
-                        <span class="severity-value" id="severityValue"></span>
-                    </div>
-
-                    <p class="result-desc" id="resultDesc"></p>
-
-                    <div class="result-footer">
-                        <button class="btn btn-outline btn-sm" id="resetBtn" type="button">↺ Try Another Image</button>
+                    <div class="hero-visual">
+                        <div class="leaf-showcase">
+                            <img src="/assets/hero-leaf.jpg" alt="Fresh green leaf with water droplets" class="hero-leaf-photo" />
+                        </div>
                     </div>
                 </div>
 
+                <div class="container feature-strip">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>CNN-Powered</h3>
+                            <p>Accurate Detection</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Early Detection</h3>
+                            <p>Prevents Spread</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 20h10" />
+                                <path d="M10 20c5.5-2.5.8-6.4 3-10" />
+                                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
+                                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Healthy Plants</h3>
+                            <p>Better Yield</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Diseases Real-Photo Strip -->
+                <div class="container home-diseases-strip">
+                    <div class="strip-header">
+                        <h3>Commonly Detected Diseases</h3>
+                        <button class="btn btn-outline btn-sm" data-nav="treatment" type="button">Explore All →</button>
+                    </div>
+                    <div class="strip-grid">
+                        <div class="card strip-card" data-nav="treatment">
+                            <img src="/assets/diseases/apple_scab.jpg" alt="Apple Scab" loading="lazy" />
+                            <div class="strip-card-body">
+                                <span class="crop-tag">Apple</span>
+                                <h4>Apple Scab</h4>
+                            </div>
+                        </div>
+                        <div class="card strip-card" data-nav="treatment">
+                            <img src="/assets/diseases/apple_black_rot.jpg" alt="Apple Black Rot" loading="lazy" />
+                            <div class="strip-card-body">
+                                <span class="crop-tag">Apple</span>
+                                <h4>Black Rot</h4>
+                            </div>
+                        </div>
+                        <div class="card strip-card" data-nav="treatment">
+                            <img src="/assets/diseases/tomato_early_blight.jpg" alt="Tomato Early Blight" loading="lazy" />
+                            <div class="strip-card-body">
+                                <span class="crop-tag">Tomato</span>
+                                <h4>Early Blight</h4>
+                            </div>
+                        </div>
+                        <div class="card strip-card" data-nav="treatment">
+                            <img src="/assets/diseases/tomato_septoria_leaf_spot.jpg" alt="Septoria Leaf Spot" loading="lazy" />
+                            <div class="strip-card-body">
+                                <span class="crop-tag">Tomato</span>
+                                <h4>Septoria Spot</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- tips -->
-    <section class="tips-section">
-        <h2 class="section-title">Tips for Better Results</h2>
-        <div class="tips-grid">
-            <div class="tip">☀️ <span>Use natural lighting — avoid shadows on the leaf.</span></div>
-            <div class="tip">🔍 <span>Focus on a single leaf and fill most of the frame.</span></div>
-            <div class="tip">🖼️ <span>A plain background gives more accurate results.</span></div>
-            <div class="tip">👁️ <span>Capture the part of the leaf that shows the most symptoms.</span></div>
-        </div>
-    </section>
+        <!-- 2. DETECT VIEW -->
+        <section id="view-detect" class="view">
+            <div class="container page-container">
+                <div class="page-header-center">
+                    <h2>Plant Disease Detection</h2>
+                    <p>Upload a leaf image and let our trained model identify the disease</p>
+                </div>
 
-    <!-- footer -->
+                {% if demo_mode %}
+                <div class="alert-banner" role="alert">
+                    <strong>Note:</strong> Trained model weights were not found. Run <code>python training.py</code> to enable live predictions.
+                </div>
+                {% endif %}
+
+                <div class="detect-layout">
+                    <!-- Upload Card -->
+                    <div class="card upload-card">
+                        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload leaf image">
+                            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
+                            <div class="drop-icon">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                                    <path d="M12 12v9" />
+                                    <path d="m16 16-4-4-4 4" />
+                                </svg>
+                            </div>
+                            <p class="drop-primary">Drag and drop your image here</p>
+                            <p class="drop-secondary">or</p>
+                            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                                <button class="btn btn-primary" id="browseBtn" type="button">
+                                    Choose Image
+                                </button>
+                                <button class="btn btn-outline" id="cameraBtn" type="button">
+                                    📷 Use Camera
+                                </button>
+                            </div>
+                            <p class="drop-hint">Supports JPG, PNG, WEBP up to 16 MB</p>
+                        </div>
+
+                        <div class="preview-area hidden" id="previewArea">
+                            <div class="preview-frame" id="previewFrame">
+                                <img id="previewImg" src="" alt="Uploaded leaf preview" class="preview-img" />
+                                <div class="scan-overlay hidden" id="scanOverlay" aria-hidden="true">
+                                    <div class="scan-line"></div>
+                                </div>
+                            </div>
+                            <div class="preview-controls">
+                                <span class="preview-meta" id="previewMeta"></span>
+                                <div class="preview-buttons">
+                                    <button class="btn btn-outline btn-sm" id="changeBtn" type="button">Change Image</button>
+                                    <button class="btn btn-primary" id="predictBtn" type="button">Detect Disease</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="loading-overlay hidden" id="loadingState">
+                            <div class="spinner"></div>
+                            <p>Analyzing leaf image...</p>
+                        </div>
+
+                        <div class="error-box hidden" id="errorBox" role="alert">
+                            <span id="errorMsg"></span>
+                        </div>
+                    </div>
+
+                    <!-- Tips Card -->
+                    <div class="card tips-card">
+                        <h3>Tips for Best Results:</h3>
+                        <ul class="tips-list">
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span>Use clear, well-lit images</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span>Focus on a single leaf</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span>Avoid blurry photos</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span>Keep a plain background</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Sample Image Gallery -->
+                <div class="sample-section">
+                    <div class="sample-header">
+                        <h3>Try with Sample Images</h3>
+                        <p>Test the model instantly using real leaf images from the Test dataset</p>
+                    </div>
+                    <div class="sample-grid" id="sampleGrid"></div>
+                </div>
+
+                <!-- Weather-Based Disease Risk Alerts -->
+                <div class="card weather-risk-card" style="margin-top: 36px; padding: 24px;">
+                    <div class="comparison-header">
+                        <div>
+                            <h3>Weather-Based Disease Risk Alerts</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Live environmental risk indicator (weather alone does not confirm a disease)</p>
+                        </div>
+                        <select id="weatherCitySelect" class="lang-select" aria-label="Select city">
+                            <option value="28.61,77.20">New Delhi</option>
+                            <option value="31.10,77.17">Shimla (Apple Belt)</option>
+                            <option value="19.07,72.87">Mumbai</option>
+                            <option value="18.52,73.85">Pune</option>
+                            <option value="12.97,77.59">Bengaluru</option>
+                        </select>
+                    </div>
+                    <div id="weatherRiskBody" class="weather-risk-body">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Loading live weather data...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RESULTS VIEW -->
+        <section id="view-results" class="view">
+            <div class="container page-container">
+                <div class="success-banner">
+                    <span class="success-check">✓</span>
+                    <div>
+                        <strong>Analysis Complete!</strong>
+                        <p>Here are the results of your leaf analysis.</p>
+                    </div>
+                </div>
+
+                <div class="card results-card">
+                    <div class="results-grid">
+                        <div class="result-images-col">
+                            <div class="result-image-box">
+                                <img id="resultImg" src="" alt="Analyzed leaf" />
+                            </div>
+                            <div class="gradcam-box hidden" id="gradcamBox">
+                                <div class="gradcam-label">Explainable AI · Grad-CAM Attention</div>
+                                <div class="result-image-box">
+                                    <img id="gradcamImg" src="" alt="Grad-CAM attention heatmap" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-details">
+                            <span class="result-label">Predicted Disease</span>
+                            <h2 class="result-title" id="resultDisease"></h2>
+                            <span class="confidence-badge" id="confidenceBadge"></span>
+
+                            <div class="result-section">
+                                <h3>About This Disease</h3>
+                                <p id="resultDesc"></p>
+                            </div>
+
+                            <div class="recommended-box">
+                                <h3>Recommended Actions</h3>
+                                <p id="resultTreatment"></p>
+                            </div>
+
+                            <div class="top3-result-box hidden" id="resultTop3Box">
+                                <h3>Top 3 Model Scores</h3>
+                                <div id="resultTop3List" class="top3-list"></div>
+                            </div>
+
+                            <div class="result-actions">
+                                <button class="btn btn-primary" id="checkAnotherBtn" type="button">
+                                    Check Another Image
+                                </button>
+                                <button class="btn btn-outline" data-nav="treatment" type="button">
+                                    View Treatment Guide →
+                                </button>
+                                <button class="btn btn-outline" id="downloadReportBtn" type="button">
+                                    Download Report
+                                </button>
+                                <button class="btn btn-outline" id="listenDiagnosisBtn" type="button">
+                                    🔊 Listen to Diagnosis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TREATMENT GUIDE VIEW -->
+        <section id="view-treatment" class="view">
+            <div class="container page-container">
+                <div class="treatment-hero-banner">
+                    <h2>Treatment Guide</h2>
+                    <p>Learn about Apple and Tomato leaf diseases, symptoms, and how to treat them</p>
+                </div>
+
+                <div class="treatment-controls">
+                    <input type="text" id="treatmentSearch" class="search-input" placeholder="Search for a disease (e.g., Early Blight, Apple Scab)..." aria-label="Search for a disease" />
+                    <div class="filter-pills" id="treatmentFilters">
+                        <button class="filter-pill active" data-crop="All" type="button">All</button>
+                        <button class="filter-pill" data-crop="Apple" type="button">Apple</button>
+                        <button class="filter-pill" data-crop="Tomato" type="button">Tomato</button>
+                    </div>
+                </div>
+
+                <div class="treatment-grid" id="treatmentGrid"></div>
+
+                <!-- Disease Comparison Lab -->
+                <div class="card comparison-lab" style="margin-top: 40px; padding: 28px;">
+                    <div class="comparison-header">
+                        <div>
+                            <h3>Disease Comparison Lab</h3>
+                            <p style="color: var(--text-muted); font-size: 0.92rem;">Compare two diseases side by side using real leaf photographs and verified symptoms</p>
+                        </div>
+                        <div class="comparison-selects">
+                            <select id="compareSelectA" class="lang-select" aria-label="First disease"></select>
+                            <span style="font-weight: 700; color: var(--text-light);">vs</span>
+                            <select id="compareSelectB" class="lang-select" aria-label="Second disease"></select>
+                        </div>
+                    </div>
+                    <div class="comparison-grid" id="comparisonGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ABOUT VIEW -->
+        <section id="view-about" class="view">
+            <div class="container page-container">
+                <div class="about-hero">
+                    <div class="about-text">
+                        <h2>About Plant Disease Detection</h2>
+                        <p class="about-lead">Smart Technology for Healthier Plants</p>
+                        <p class="about-desc">
+                            Plant Disease Detection is a deep learning system built to identify diseases in Apple and Tomato
+                            leaves from photographs. Our goal is to help farmers, gardeners, and students detect foliar
+                            diseases early and take timely action for healthier crops.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="tech-heading">Our Technology</h3>
+                <div class="tech-grid">
+                    <div class="card tech-card">
+                        <div class="tech-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="2" />
+                                <rect x="9" y="9" width="6" height="6" />
+                                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+                            </svg>
+                        </div>
+                        <h4>Deep Learning Model</h4>
+                        <p>Trained with PyTorch on 14 Apple and Tomato leaf classes using convolutional neural networks.</p>
+                    </div>
+
+                    <div class="card tech-card">
+                        <div class="tech-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        </div>
+                        <h4>High Accuracy Detection</h4>
+                        <p>Achieves 98.94% test accuracy across healthy and diseased leaf samples.</p>
+                    </div>
+
+                    <div class="card tech-card">
+                        <div class="tech-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </div>
+                        <h4>Fast Results</h4>
+                        <p>Provides instant classification, confidence score, and treatment guidance in seconds.</p>
+                    </div>
+                </div>
+
+                <!-- System Architecture Pipeline -->
+                <h3 class="tech-heading" style="margin-top: 40px;">System Architecture Pipeline</h3>
+                <div class="pipeline-grid">
+                    <div class="card pipeline-step">
+                        <span class="step-badge">Stage 1</span>
+                        <h4>Image Validation</h4>
+                        <p>Verifies resolution and HSV foliage distribution to reject non-leaf images.</p>
+                    </div>
+                    <div class="card pipeline-step">
+                        <span class="step-badge">Stage 2</span>
+                        <h4>EfficientNet-B0 CNN</h4>
+                        <p>Extracts deep spatial features across 224×224 RGB leaf tensors.</p>
+                    </div>
+                    <div class="card pipeline-step">
+                        <span class="step-badge">Stage 3</span>
+                        <h4>Entropy Calibration</h4>
+                        <p>Abstains on high-entropy or low-confidence unsupported plant species.</p>
+                    </div>
+                    <div class="card pipeline-step">
+                        <span class="step-badge">Stage 4</span>
+                        <h4>Grad-CAM &amp; Report</h4>
+                        <p>Generates attention heatmaps, top-3 scores, and downloadable reports.</p>
+                    </div>
+                </div>
+
+                <!-- Model Specifications -->
+                <div class="card model-specs-card" style="margin-top: 28px;">
+                    <h3>Model Specifications</h3>
+                    <div class="specs-grid">
+                        <div><span class="spec-label">Backbone</span><strong>EfficientNet-B0 (PyTorch)</strong></div>
+                        <div><span class="spec-label">Test Accuracy</span><strong>98.94%</strong></div>
+                        <div><span class="spec-label">Classes</span><strong>14 (4 Apple · 10 Tomato)</strong></div>
+                        <div><span class="spec-label">Input Size</span><strong>224 × 224 RGB</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- 6. LOGIN VIEW -->
+        <section id="view-login" class="view">
+            <div class="container page-container">
+                <div class="auth-split card">
+                    <div class="auth-visual" style="overflow: hidden;">
+                        <img src="/assets/auth-leaves-cropped.jpg" alt="Dark green botanical leaves" class="auth-leaf-anim" />
+                    </div>
+                    <div class="auth-form-wrap">
+                        <h2>Welcome Back</h2>
+                        <p class="auth-subtitle">Sign in to access your leaf disease detection history and profile.</p>
+
+                        <form id="loginForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="loginEmail">Email Address</label>
+                                <input type="email" id="loginEmail" required placeholder="you@example.com" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="loginPassword">Password</label>
+                                <div class="password-wrap">
+                                    <input type="password" id="loginPassword" required placeholder="Enter your password" />
+                                    <button type="button" class="toggle-pw" data-target="loginPassword">Show</button>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="loginRemember" />
+                                    <span>Remember me</span>
+                                </label>
+                            </div>
+
+                            <div class="error-box hidden" id="loginError"></div>
+
+                            <button type="submit" class="btn btn-primary btn-full">Login</button>
+                        </form>
+
+                        <p class="auth-switch">
+                            Don't have an account? <a href="#signup" data-nav="signup">Create Account</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. SIGNUP VIEW -->
+        <section id="view-signup" class="view active">
+            <div class="container page-container">
+                <div class="auth-split card">
+                    <div class="auth-visual" style="overflow: hidden;">
+                        <img src="/assets/auth-leaves-cropped.jpg" alt="Dark green botanical leaves" class="auth-leaf-anim" />
+                    </div>
+                    <div class="auth-form-wrap">
+                        <h2>Create Account</h2>
+                        <p class="auth-subtitle">Register to save your plant disease scans and track crop health.</p>
+
+                        <form id="signupForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="signupName">Full Name</label>
+                                <input type="text" id="signupName" required placeholder="Your full name" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="signupEmail">Email Address</label>
+                                <input type="email" id="signupEmail" required placeholder="you@example.com" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="signupPassword">Password</label>
+                                <div class="password-wrap">
+                                    <input type="password" id="signupPassword" required minlength="6" placeholder="At least 6 characters" />
+                                    <button type="button" class="toggle-pw" data-target="signupPassword">Show</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="signupConfirm">Confirm Password</label>
+                                <input type="password" id="signupConfirm" required placeholder="Re-enter your password" />
+                            </div>
+
+                            <div class="error-box hidden" id="signupError"></div>
+
+                            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                        </form>
+
+                        <p class="auth-switch">
+                            Already have an account? <a href="#login" data-nav="login">Login</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. HISTORY VIEW -->
+        <section id="view-history" class="view">
+            <div class="container page-container">
+                <div class="history-top">
+                    <div>
+                        <h2>Detection History</h2>
+                        <p>Your past Apple and Tomato leaf disease analyses</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" id="clearHistoryBtn" type="button">Clear History</button>
+                </div>
+
+                <div class="dashboard-stats" id="dashboardStats">
+                    <div class="card stat-card">
+                        <span class="stat-num" id="statTotal">0</span>
+                        <span class="stat-label">Total Scans</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-num" id="statHealthy">0</span>
+                        <span class="stat-label">Healthy Leaves</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-num" id="statDiseased">0</span>
+                        <span class="stat-label">Disease Detections</span>
+                    </div>
+                </div>
+
+                <div class="search-bar-wrap" style="margin: 0 0 24px 0;">
+                    <input type="text" id="historySearch" class="search-input" placeholder="Filter by plant or disease name..." />
+                </div>
+
+                <div id="historyList" class="history-grid"></div>
+            </div>
+        </section>
+
+        <!-- 9. PROFILE DASHBOARD VIEW -->
+        <section id="view-profile" class="view">
+            <div class="container page-container">
+                <!-- Profile Header -->
+                <div class="card profile-banner">
+                    <div class="profile-banner-left">
+                        <div class="profile-avatar" id="profileAvatar">U</div>
+                        <div>
+                            <span class="account-badge">Account Active</span>
+                            <h2 id="profileName">User</h2>
+                            <p id="profileEmail" class="text-muted"></p>
+                            <p class="member-since">Member since <span id="profileJoined">-</span></p>
+                        </div>
+                    </div>
+                    <div class="profile-banner-actions">
+                        <button class="btn btn-primary btn-sm" data-nav="detect" type="button">New Detection</button>
+                        <button class="btn btn-outline btn-sm" id="scrollToSettingsBtn" type="button">Account Settings</button>
+                    </div>
+                </div>
+
+                <!-- 4 Statistics Cards -->
+                <div class="profile-stats-grid">
+                    <div class="card stat-card">
+                        <span class="stat-num" id="profileTotalScans">0</span>
+                        <span class="stat-label">Total Scans</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-num" id="profileHealthyScans">0</span>
+                        <span class="stat-label">Healthy Leaves</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-num" id="profileDiseaseScans">0</span>
+                        <span class="stat-label">Disease Detections</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-num stat-date" id="profileLastScan">—</span>
+                        <span class="stat-label">Last Scan</span>
+                    </div>
+                </div>
+
+                <!-- Analytics & Recent Activity -->
+                <div class="dashboard-two-col">
+                    <div class="card dash-panel">
+                        <div class="dash-panel-header">
+                            <h3>Recent Activity</h3>
+                            <button class="btn btn-outline btn-sm" data-nav="history" type="button">View All</button>
+                        </div>
+                        <div id="profileRecentList" class="recent-activity-list"></div>
+                    </div>
+
+                    <div class="card dash-panel">
+                        <div class="dash-panel-header">
+                            <h3>Scan Analytics</h3>
+                        </div>
+                        <div id="profileAnalytics" class="analytics-body"></div>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="card settings-panel" id="accountSettingsSection">
+                    <h3>Account Settings</h3>
+                    <div class="settings-grid">
+                        <form id="editProfileForm" class="settings-box">
+                            <h4>Personal Information</h4>
+                            <div class="form-group">
+                                <label for="editFullName">Full Name</label>
+                                <input type="text" id="editFullName" required minlength="2" />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Save Name</button>
+                            <p class="settings-msg hidden" id="editProfileMsg"></p>
+                        </form>
+
+                        <form id="changePasswordForm" class="settings-box">
+                            <h4>Security</h4>
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" required minlength="6" />
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+                            <p class="settings-msg hidden" id="changePasswordMsg"></p>
+                        </form>
+
+                        <div class="settings-box">
+                            <h4>Data &amp; Privacy</h4>
+                            <p class="settings-hint">Download your personal detection history or permanently remove your account.</p>
+                            <div class="settings-btn-row">
+                                <button type="button" class="btn btn-outline btn-sm" id="exportDataBtn">Export My Data</button>
+                                <button type="button" class="btn btn-outline btn-sm" id="profileLogoutBtn">Logout</button>
+                                <button type="button" class="btn btn-danger btn-sm" id="deleteAccountBtn">Delete Account</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <footer class="footer">
-        <p>Plant Disease Predictor · Apple &amp; Tomato leaf analysis · <em>For educational use only.</em></p>
+        <div class="container footer-inner">
+            <span>Plant Disease Detection Using Leaf Images</span>
+            <span>Apple &amp; Tomato Leaf Pathology</span>
+        </div>
     </footer>
+
+    <!-- Disease Details Modal -->
+    <div class="modal-backdrop hidden" id="diseaseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card card">
+            <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close details">✕</button>
+            <div class="modal-grid">
+                <div class="modal-img-wrap">
+                    <img id="modalImg" src="" alt="" />
+                </div>
+                <div class="modal-body">
+                    <span class="crop-tag" id="modalCrop"></span>
+                    <h2 id="modalTitle"></h2>
+                    <div class="modal-section">
+                        <h4>Symptoms</h4>
+                        <p id="modalSymptoms"></p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>Treatment</h4>
+                        <p id="modalTreatment"></p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>Prevention</h4>
+                        <p id="modalPrevention"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LeafGuard Assistant Floating Widget -->
+    <button class="chat-fab" id="chatToggleBtn" type="button" aria-label="Open LeafGuard Assistant">
+        💬 LeafGuard Assistant
+    </button>
+
+    <div class="chat-panel card hidden" id="chatPanel" role="dialog" aria-label="LeafGuard Assistant">
+        <div class="chat-header">
+            <div>
+                <strong>LeafGuard Assistant</strong>
+                <span class="chat-mode-tag">Local Knowledge Mode</span>
+            </div>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-icon-btn" id="clearChatBtn" title="Clear chat">Clear</button>
+                <button type="button" class="chat-icon-btn" id="closeChatBtn" title="Close">✕</button>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg bot">
+                Hello! Ask me about Apple or Tomato leaf diseases, symptoms, or your latest scan.
+            </div>
+        </div>
+
+        <div class="chat-chips" id="chatChips">
+            <button type="button" class="chat-chip">Explain my latest detection</button>
+            <button type="button" class="chat-chip">How to prevent Apple Scab?</button>
+            <button type="button" class="chat-chip">What causes Tomato Early Blight?</button>
+        </div>
+
+        <form class="chat-input-row" id="chatForm">
+            <button type="button" class="chat-mic-btn" id="voiceInputBtn" title="Speak your question">🎤</button>
+            <input type="text" id="chatInput" placeholder="Ask about plant health..." autocomplete="off" />
+            <button type="button" class="chat-mic-btn" id="speakLastBtn" title="Read last reply aloud">🔊</button>
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+    </div>
+
+    <!-- Camera Capture Modal -->
+    <div class="modal-backdrop hidden" id="cameraModal" role="dialog" aria-modal="true" aria-label="Camera capture">
+        <div class="modal-card card" style="max-width: 560px; text-align: center;">
+            <button class="modal-close" id="cameraCloseBtn" type="button" aria-label="Close camera">✕</button>
+            <h3 style="margin-bottom: 12px;">Take Leaf Photo</h3>
+            <video id="cameraVideo" autoplay playsinline style="width: 100%; border-radius: 10px; background: #000; max-height: 340px; object-fit: cover;"></video>
+            <canvas id="cameraCanvas" class="hidden"></canvas>
+            <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" id="capturePhotoBtn" type="button">Capture &amp; Scan</button>
+                <button class="btn btn-outline" id="cameraCancelBtn" type="button">Cancel</button>
+            </div>
+        </div>
+    </div>
 
     <script src="/main.js"></script>
 </body>
